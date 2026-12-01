@@ -1,3 +1,5 @@
+const SHORT_ASCII_MAX_BYTES = 8;
+
 export class Utf8Codec {
   private static encoder = new TextEncoder();
 
@@ -30,6 +32,19 @@ export class Utf8Codec {
   }
 
   static decode(bytes: Uint8Array): string {
-    return Utf8Codec.decoder.decode(bytes);
+    if (bytes.length > SHORT_ASCII_MAX_BYTES) {
+      return Utf8Codec.decoder.decode(bytes);
+    }
+    // For short strings the TextDecoder call costs more than the conversion.
+    // ASCII bytes decode to the same characters; anything else goes to TextDecoder.
+    let str = '';
+    for (let i = 0; i < bytes.length; i++) {
+      const byte = bytes[i];
+      if (byte > 0x7f) {
+        return Utf8Codec.decoder.decode(bytes);
+      }
+      str += String.fromCharCode(byte);
+    }
+    return str;
   }
 }
