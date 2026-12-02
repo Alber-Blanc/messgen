@@ -504,7 +504,7 @@ class ResolvedStruct(ResolvedType):
         elif cur._model.type_class == TypeClass.bytes:
             yield f"  binary.LittleEndian.PutUint32(output[outputOfs:], uint32(len({name})))"
             yield f"  tmp  := unsafe.SliceData({name})"
-            yield f"  buf  := unsafe.Slice(tmp, len({name})*{cur.type_size()})"
+            yield f"  buf  := unsafe.Slice(tmp, len({name}))"
             yield f"  copy(output[outputOfs+4:], buf)"
             yield f"  outputOfs += 4 + len({name})"
         elif cur._model.type_class in [TypeClass.struct, TypeClass.external]:
